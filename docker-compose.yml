@@ -1,0 +1,31 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: aetherquant-backend
+    restart: unless-stopped
+    env_file:
+      - .env.example
+    environment:
+      - DATABASE_URL=sqlite+aiosqlite:///./data/aetherquant.db
+      - MARKET_FEED_MODE=${MARKET_FEED_MODE:-auto}
+      - ALLOW_LOCAL_AUTO_LOGIN=${ALLOW_LOCAL_AUTO_LOGIN:-true}
+    volumes:
+      - aetherquant_data:/app/data
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: aetherquant-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  aetherquant_data:
